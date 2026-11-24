@@ -1,0 +1,66 @@
+# Copied once to state/config/actions.toml. Edit that copy, then restart Flight.
+# Launch adapters remain in Python; executable paths and commands are not accepted.
+[defaults]
+timeout_ms = 5000
+focus_wait_ms = 150
+step_wait_ms = 200
+
+# Optional Edge PWA launch fields retain a dedicated application window.
+[applications.chatgpt]
+installed_name = "ChatGPT_Web"
+process = "msedge"
+title_contains = "ChatGPT_Web"
+edge_app_id = "cadlkienfkclaiaibeoongdcgmdikeeg"
+edge_profile = "Default"
+launch_url = "https://chatgpt.com/"
+
+[applications.ticktick]
+installed_name = "TickTick"
+process = "msedge"
+title_contains = "TickTick"
+app_id = "ticktick.com-7D75CB3F_k6295w85s2cwe!App"
+
+[applications.copilot]
+installed_name = "Copilot_Web"
+process = "msedge"
+title_contains = "Copilot_Web"
+
+[actions.chatgpt_web]
+application = "chatgpt"
+
+[actions.chatgpt_dictation]
+application = "chatgpt"
+steps = [{ keys = ["TAB"] }, { keys = ["TAB"] }, { keys = ["ENTER"] }]
+
+[actions.chatgpt_inbox]
+application = "chatgpt"
+steps = [{ keys = ["CTRL", "SHIFT", "O"] }]
+
+[actions.chatgpt_inbox_dictation]
+application = "chatgpt"
+steps = [
+    { keys = ["CTRL", "SHIFT", "O"], wait_after_ms = 3000 },
+    { keys = ["TAB"] },
+    { keys = ["TAB"] },
+    { keys = ["ENTER"] },
+]
+
+[actions.ticktick_new]
+application = "ticktick"
+steps = [{ keys = ["G"] }, { keys = ["I"] }, { keys = ["N"] }]
+
+[actions.copilot_web]
+application = "copilot"
+
+[actions.copilot_web_dictation]
+application = "copilot"
+focus_wait_ms = 1000
+steps = [{ keys = ["TAB"] }, { keys = ["TAB"] }, { keys = ["ENTER"] }]
+
+[actions.google]
+url = "https://www.google.com/"
+browser = "edge"
+
+[actions.google_ai]
+url = "https://www.google.com/ai"
+browser = "edge"

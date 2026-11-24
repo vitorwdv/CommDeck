@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">CommDeck deck icon</title>
+  <desc id="desc">A minimal deck dashboard in the Dracula color palette.</desc>
+
+  <rect width="1024" height="1024" fill="#282A36"/>
+
+  <!-- The screenshot guides the glass fill, while the geometry stays vector-native. -->
+  <path
+    d="M32 588
+       C70 350 250 170 512 170
+       C774 170 954 350 992 588
+       C862 530 704 484 512 484
+       C320 484 162 530 32 588 Z"
+    fill="#555A72"
+  />
+
+  <!-- One uninterrupted, smoothly curved cyan rim. -->
+  <path
+    d="M32 588
+       C70 350 250 170 512 170
+       C774 170 954 350 992 588"
+    fill="none"
+    stroke="#8BE9FD"
+    stroke-width="34"
+    stroke-linecap="butt"
+    stroke-linejoin="round"
+  />
+
+  <!-- Smooth console rim with tapered supports. -->
+  <path
+    d="M24 642
+       C152 556 320 516 512 516
+       C704 516 872 556 1000 642
+       C1004 691 978 750 926 818
+       H840
+       L934 658
+       C816 590 668 552 512 552
+       C356 552 208 590 90 658
+       L184 818
+       H98
+       C46 750 20 691 24 642 Z"
+    fill="#F8F8F2"
+  />
+
+  <!-- Lighter center glass pane with a slim rounded frame. -->
+  <path
+    d="M414 584
+       Q410 584 408 594
+       L374 742
+       Q371 754 384 754
+       H640
+       Q653 754 650 742
+       L616 594
+       Q614 584 610 584 Z"
+    fill="#555A72"
+    stroke="#F8F8F2"
+    stroke-width="26"
+    stroke-linejoin="round"
+  />
+
+  <circle cx="274" cy="681" r="34" fill="#FF79C6"/>
+  <circle cx="750" cy="681" r="34" fill="#50FA7B"/>
+</svg>

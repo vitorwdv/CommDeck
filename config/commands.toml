@@ -1,0 +1,188 @@
+version = 5
+
+[liftoff]
+shortcut = "RIGHT SHIFT"
+
+[[commands]]
+command = "M"
+name = "Microphone"
+operation = "service"
+target = "microphone"
+enabled = true
+
+[[commands]]
+command = "S"
+name = "Sound"
+operation = "service"
+target = "sound"
+enabled = true
+
+[[commands]]
+command = "A"
+name = "Applications"
+operation = "module"
+target = "applications"
+enabled = true
+
+[[commands]]
+command = "F"
+name = "File Search"
+operation = "module"
+target = "files"
+enabled = true
+
+[[commands]]
+command = "D"
+name = "Date & Time"
+operation = "module"
+target = "date_time"
+enabled = true
+
+[[commands]]
+command = "CP"
+name = "Color Picker"
+operation = "module"
+target = "color_picker"
+enabled = true
+
+[[commands]]
+command = "WS"
+name = "Workspace"
+operation = "module"
+target = "workspace"
+enabled = true
+
+[[commands]]
+command = "WSSTARTUP"
+name = "Workspace Startup"
+operation = "service"
+target = "workspace_startup"
+enabled = true
+
+[[commands]]
+command = "THEME"
+name = "Theme"
+operation = "module"
+target = "theme"
+enabled = true
+
+[[commands]]
+command = "C"
+name = "ChatGPT"
+operation = "action"
+target = "chatgpt_web"
+enabled = true
+
+[[commands]]
+command = "CD"
+name = "ChatGPT Dictation"
+operation = "action"
+target = "chatgpt_dictation"
+enabled = true
+
+[[commands]]
+command = "CI"
+name = "ChatGPT Inbox"
+operation = "action"
+target = "chatgpt_inbox"
+enabled = true
+
+[[commands]]
+command = "CID"
+name = "ChatGPT Inbox Dictation"
+operation = "action"
+target = "chatgpt_inbox_dictation"
+enabled = true
+
+[[commands]]
+command = "COP"
+name = "Copilot"
+operation = "action"
+target = "copilot_web"
+enabled = true
+
+[[commands]]
+command = "COPD"
+name = "Copilot Dictation"
+operation = "action"
+target = "copilot_web_dictation"
+enabled = true
+
+[[commands]]
+command = "G"
+name = "Google"
+operation = "action"
+target = "google"
+enabled = true
+
+[[commands]]
+command = "GAI"
+name = "Google AI Mode"
+operation = "action"
+target = "google_ai"
+enabled = true
+
+[[commands]]
+command = "T"
+name = "TickTick Inbox Task"
+operation = "action"
+target = "ticktick_new"
+enabled = true
+
+[[commands]]
+command = "TBM"
+name = "Taskbar Map"
+operation = "panel"
+target = "taskbar_map"
+enabled = true
+
+[[commands]]
+command = "TBN"
+name = "Taskbar Numbers"
+operation = "service"
+target = "taskbar_numbers"
+enabled = true
+
+[[commands]]
+command = "CM"
+name = "Command Map"
+operation = "panel"
+target = "command_map"
+enabled = true
+
+[[commands]]
+command = "PRINTKEY"
+name = "Print Key"
+operation = "panel"
+target = "print_key"
+enabled = true
+
+[[commands]]
+command = "CLOSE"
+name = "Stop Flight"
+operation = "service"
+target = "exit_flight"
+enabled = true
+
+[[commands]]
+command = "AWAKE"
+name = "Keep Awake"
+operation = "service"
+target = "keep_awake"
+enabled = true
+start_enabled = true
+
+[[commands]]
+command = "ACTIVE"
+name = "Keep Active"
+operation = "service"
+target = "keep_active"
+enabled = true
+start_enabled = true
+
+[[commands]]
+command = "STARTUP"
+name = "Windows Startup"
+operation = "service"
+target = "windows_startup"
+enabled = true

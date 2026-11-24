@@ -1,0 +1,10 @@
+[project]
+name = "commdeck"
+version = "0.1.0"
+description = "CommDeck: small, fast, Python-first Windows productivity utilities."
+readme = "README.md"
+requires-python = ">=3.13.11,<3.14"
+dependencies = []
+
+[tool.uv]
+package = false

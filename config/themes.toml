@@ -1,0 +1,54 @@
+version = 1
+active = "github_dark"
+
+[themes.dracula]
+name = "Dracula"
+source = "https://github.com/dracula/dracula-theme"
+background = "#282A36"
+panel = "#44475A"
+border = "#6272A4"
+text = "#F8F8F2"
+muted = "#B8BAC8"
+accent = "#BD93F9"
+light_outline = "#F8F8F2"
+dark_outline = "#282A36"
+opacity = 1.0
+
+[themes.monokai]
+name = "Monokai"
+source = "https://github.com/microsoft/vscode/tree/main/extensions/theme-monokai"
+background = "#272822"
+panel = "#1E1F1C"
+border = "#75715E"
+text = "#F8F8F2"
+muted = "#C2C2BF"
+accent = "#A6E22E"
+light_outline = "#F8F8F2"
+dark_outline = "#1E1F1C"
+opacity = 1.0
+
+[themes.github_dark]
+name = "GitHub Dark"
+source = "https://github.com/primer/primitives"
+background = "#0D1117"
+panel = "#161B22"
+border = "#30363D"
+text = "#E6EDF3"
+muted = "#8B949E"
+accent = "#58A6FF"
+light_outline = "#FFFFFF"
+dark_outline = "#0D1117"
+opacity = 1.0
+
+[themes.github_light]
+name = "GitHub Light"
+source = "https://github.com/primer/primitives"
+background = "#FFFFFF"
+panel = "#F6F8FA"
+border = "#D0D7DE"
+text = "#1F2328"
+muted = "#59636E"
+accent = "#0969DA"
+light_outline = "#FFFFFF"
+dark_outline = "#1F2328"
+opacity = 1.0

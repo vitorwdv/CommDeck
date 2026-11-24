@@ -1,0 +1,2 @@
+# Restore the saved workspace once when CommDeck starts.
+startup_enabled = false

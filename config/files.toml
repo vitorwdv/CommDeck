@@ -1,0 +1,25 @@
+version = 1
+
+# Tilde paths resolve from the current user's home directory. Use single-quoted
+# strings for absolute Windows paths so backslashes do not need escaping.
+directories = [
+    '~/Desktop',
+    '~/Documents',
+    '~/Downloads',
+]
+
+# Other traversal rules:
+# - Ignore both files and directories whose names begin with a dot.
+# - Never traverse symlinked directories or Windows junctions.
+# - Index overlapping configured directories only once.
+# - Skip inaccessible descendant folders and individual files.
+# - Report an unavailable top-level configured directory as an error.
+exclude_dot_names = true
+
+# These exact directory names are ignored at every depth. Matching is
+# case-insensitive. Other names, including build, dist, state, temp, and tmp,
+# remain indexable unless you add them here.
+ignored_directory_names = [
+    "__pycache__", # compiled Python cache
+    "node_modules", # JavaScript dependencies
+]
