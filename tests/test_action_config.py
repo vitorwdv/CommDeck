@@ -96,7 +96,7 @@ target = "editor_find"
 
     def test_defaults_cover_every_approved_command_target(self) -> None:
         config = load_action_config(DEFAULTS)
-        self.assertEqual(len(config.actions), 9)
+        self.assertEqual(len(config.actions), 10)
         action = config.actions["chatgpt_inbox_dictation"]
         self.assertEqual(action.steps[0].wait_after_ms, 3000)
         self.assertEqual(

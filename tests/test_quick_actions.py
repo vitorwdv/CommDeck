@@ -305,6 +305,19 @@ class QuickActionRunnerTests(unittest.TestCase):
         )
         self.assertFalse(self.runner.is_running)
 
+    def test_focuses_ticktick_then_opens_search(self) -> None:
+        window = WindowInfo(42, "TickTick", "msedge")
+        self.desktop.top_level_windows.return_value = [window]
+        self.desktop.foreground_window.return_value = window.handle
+
+        self.runner.run("ticktick_search")
+
+        self.desktop.launch_application.assert_not_called()
+        self.desktop.focus_window.assert_called_once_with(window.handle)
+        self.assertEqual(self.fire_next(), self.runner._FOCUS_SETTLE_MS)
+        self.desktop.send_shortcut.assert_called_once_with(("/",))
+        self.assertFalse(self.runner.is_running)
+
     def test_launches_ticktick_then_waits_for_its_window_and_focus(self) -> None:
         window = WindowInfo(42, "TickTick", "msedge")
         self.desktop.top_level_windows.side_effect = [[], [window]]

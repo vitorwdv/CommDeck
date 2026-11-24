@@ -56,7 +56,9 @@ class CommandConfigTests(unittest.TestCase):
             config.command_bindings["COPD"],
             "copilot_web_dictation",
         )
-        self.assertEqual(config.command_bindings["T"], "ticktick_new")
+        self.assertEqual(config.command_bindings["TI"], "ticktick_new")
+        self.assertEqual(config.command_bindings["TS"], "ticktick_search")
+        self.assertNotIn("T", config.command_bindings)
         self.assertEqual(config.command_bindings["M"], "microphone")
         self.assertEqual(config.command_bindings["S"], "sound")
         self.assertEqual(config.command_bindings["CLOSE"], "exit_flight")

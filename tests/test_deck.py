@@ -105,7 +105,9 @@ class CommandResolutionTests(unittest.TestCase):
             resolve_command("copd"),
             "copilot_web_dictation",
         )
-        self.assertEqual(resolve_command("t"), "ticktick_new")
+        self.assertEqual(resolve_command("ti"), "ticktick_new")
+        self.assertEqual(resolve_command("ts"), "ticktick_search")
+        self.assertIsNone(resolve_command("t"))
 
     def test_resolves_print_key_binding_case_insensitively(self) -> None:
         self.assertEqual(resolve_command("printkey"), "print_key")

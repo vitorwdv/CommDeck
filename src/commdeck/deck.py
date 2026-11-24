@@ -10,9 +10,9 @@ Deck is visible returns the insertion cursor to its command entry.
 
 The checked-in actions focus or open ChatGPT (C, CD, CI, CID), the Copilot_Web
 Edge application (COP, COPD), Google (G), Google AI Mode (GAI), and TickTick Inbox
-(T). TBM and CM toggle the two docked maps, PRINTKEY toggles the key-name
-overlay, and TBN toggles passive taskbar shortcut numbers. F5 refreshes taskbar
-data and visible Service labels. AWAKE,
+(TI) and Search (TS). TBM and CM toggle the two docked maps, PRINTKEY toggles
+the key-name overlay, and TBN toggles passive taskbar shortcut numbers.
+F5 refreshes taskbar data and visible Service labels. AWAKE,
 ACTIVE, STARTUP, WSSTARTUP (Workspace Startup), M (Microphone), and S (Sound)
 toggle Services while Deck stays
 open. Audio #on means unmuted and #off means muted, preserving volume; a

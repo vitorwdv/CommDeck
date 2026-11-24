@@ -123,10 +123,17 @@ target = "google_ai"
 enabled = true
 
 [[commands]]
-command = "T"
+command = "TI"
 name = "TickTick Inbox Task"
 operation = "action"
 target = "ticktick_new"
+enabled = true
+
+[[commands]]
+command = "TS"
+name = "TickTick Search"
+operation = "action"
+target = "ticktick_search"
 enabled = true
 
 [[commands]]

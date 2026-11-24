@@ -49,6 +49,10 @@ steps = [
 application = "ticktick"
 steps = [{ keys = ["G"] }, { keys = ["I"] }, { keys = ["N"] }]
 
+[actions.ticktick_search]
+application = "ticktick"
+steps = [{ keys = ["/"] }]
+
 [actions.copilot_web]
 application = "copilot"
 

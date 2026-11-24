@@ -117,7 +117,8 @@ defines their action behavior, and the live `CM` panel lists enabled commands.
 | `COPD` | Copilot Dictation | Focus or open Copilot_Web and start dictation |
 | `G` | Google | Open Google in Edge |
 | `GAI` | Google AI Mode | Open Google AI Mode in Edge |
-| `T` | TickTick Inbox Task | Focus or open TickTick and begin an Inbox item |
+| `TI` | TickTick Inbox Task | Focus or open TickTick and begin an Inbox item |
+| `TS` | TickTick Search | Focus or open TickTick and open search |
 | `M` | Microphone | Toggle default microphone mute; #on means unmuted |
 | `S` | Sound | Toggle default speakers/headphones mute; #on means unmuted |
 | `AWAKE` | Keep Awake | Toggle display and system wake requests |
@@ -283,7 +284,8 @@ ChatGPT dictation uses Tab, Tab, Enter after focusing the application.
 Ctrl+Shift+O opens a new chat. CID opens a new chat, waits three seconds,
 then sends Tab, Tab, Enter to activate dictation.
 Copilot dictation uses Tab, Tab, Enter after focusing the application.
-TickTick uses G, I, N to open the Inbox and begin a task. These sequences
+TickTick Inbox Task (TI) uses G, I, N to open the Inbox and begin a task.
+TickTick Search (TS) presses `/` to open search. These sequences
 depend on the target application's current shortcuts and focus state.
 
 ### Configuring actions
