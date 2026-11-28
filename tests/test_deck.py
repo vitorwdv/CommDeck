@@ -166,6 +166,17 @@ class WindowPositionTests(unittest.TestCase):
 
 
 class DeckBoundaryTests(unittest.TestCase):
+    def test_restart_dismisses_deck_and_dispatches_without_restoring_focus(self):
+        prompt = mock.Mock()
+        prompt.entry.get.return_value = "RESTART"
+        prompt._command_bindings = {"RESTART": "restart_flight"}
+
+        self.assertEqual(DeckPrompt._handle_submit(prompt, None), "break")
+
+        prompt.close.assert_called_once_with(restore_focus=False)
+        prompt._on_command.assert_called_once_with("restart_flight")
+        prompt._on_exit.assert_not_called()
+
     def test_deck_entry_point_starts_flight(self) -> None:
         from commdeck.deck import main
 

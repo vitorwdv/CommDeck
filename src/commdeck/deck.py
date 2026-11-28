@@ -18,7 +18,8 @@ toggle Services while Deck stays
 open. Audio #on means unmuted and #off means muted, preserving volume; a
 missing device shows #unavailable. Command Map reads current Service state
 when opened or when Deck reopens, and after a toggle or F5. Escape
-dismisses Deck, and CLOSE stops Flight. The command file is the
+dismisses Deck, CLOSE stops Flight, and RESTART restarts Flight in a fresh
+process after normal cleanup. The command file is the
 authoritative list because commands may be disabled or changed. Application
 identities, action steps, HTTPS destinations, and timing come from
 ``state/config/actions.toml``. Restart Flight after editing either file.

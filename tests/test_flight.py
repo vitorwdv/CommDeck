@@ -291,6 +291,28 @@ class FlightLifecycleTests(unittest.TestCase):
         self.assertIsNone(self.app._print_key)
         self.assertEqual(len(self.root.callbacks), 1)
 
+    def test_restart_cleans_up_once_and_marks_request(self) -> None:
+        self.app._liftoff_hook = mock.Mock()
+        hook = self.app._liftoff_hook
+        self.app._services = mock.Mock()
+        self.app._schedule(100, mock.Mock())
+        self.assertFalse(self.app.restart_requested)
+
+        self.app._run_command("restart_flight")
+        self.app._run_command("restart_flight")
+
+        self.assertTrue(self.app.restart_requested)
+        self.assertTrue(self.app._stopped)
+        self.assertTrue(self.root.destroyed)
+        self.assertEqual(self.root.callbacks, {})
+        hook.stop.assert_called_once_with()
+        self.app._services.stop.assert_called_once_with()
+
+    def test_stopping_does_not_request_restart(self) -> None:
+        self.app.stop()
+        self.app._run_command("restart_flight")
+        self.assertFalse(self.app.restart_requested)
+
     def test_workspace_startup_off_opens_prompt_without_launching(self):
         self.app._services = mock.Mock()
         self.app._services.workspace_startup_enabled.return_value = False
@@ -971,6 +993,49 @@ class WindowsFlightDesktopTests(unittest.TestCase):
 
 
 class FlightEntryPointTests(unittest.TestCase):
+    def test_restart_releases_lock_before_launch_and_preserves_mode(self):
+        import sys
+
+        for taskbar in (False, True):
+            with (
+                self.subTest(taskbar=taskbar),
+                mock.patch("commdeck.flight.WindowsSingleInstance") as singleton,
+                mock.patch("commdeck.flight.WindowsFlightDesktop"),
+                mock.patch("commdeck.flight.FlightRuntime") as app,
+                mock.patch("commdeck.flight.subprocess.Popen") as launch,
+            ):
+                events = []
+                app.return_value.run.side_effect = lambda: events.append("run")
+                app.return_value.restart_requested = True
+                singleton.return_value.close.side_effect = (
+                    lambda: events.append("release")
+                )
+                launch.side_effect = lambda *a, **kw: events.append("launch")
+                self.assertEqual(main(show_taskbar=taskbar), 0)
+                self.assertEqual(events, ["run", "release", "launch"])
+                root = Path(__file__).resolve().parents[1]
+                script = root / (
+                    "commdeck.pyw" if taskbar else "scripts/run_flight.py"
+                )
+                launch.assert_called_once_with(
+                    [sys.executable, str(script)], cwd=root,
+                )
+
+    def test_restart_launch_failure_returns_error(self):
+        with (
+            mock.patch("commdeck.flight.WindowsSingleInstance") as singleton,
+            mock.patch("commdeck.flight.WindowsFlightDesktop"),
+            mock.patch("commdeck.flight.FlightRuntime") as app,
+            mock.patch("commdeck.flight.subprocess.Popen", side_effect=OSError(
+                "Cannot start replacement",
+            )),
+            mock.patch("sys.stderr") as stderr,
+        ):
+            app.return_value.restart_requested = True
+            self.assertEqual(main(), 1)
+        singleton.return_value.close.assert_called_once_with()
+        self.assertIn("Cannot start replacement", str(stderr.write.call_args_list))
+
     def test_duplicate_start_does_not_construct_another_runner(self) -> None:
         with (
             mock.patch(
@@ -992,8 +1057,10 @@ class FlightEntryPointTests(unittest.TestCase):
                 "commdeck.flight.WindowsFlightDesktop",
             ) as desktop,
             mock.patch("commdeck.flight.FlightRuntime") as app,
+            mock.patch("commdeck.flight.subprocess.Popen") as launch,
         ):
             singleton.return_value.acquired = True
+            app.return_value.restart_requested = False
             self.assertEqual(main(), 0)
             app.assert_called_once_with(
                 desktop.return_value,
@@ -1002,6 +1069,7 @@ class FlightEntryPointTests(unittest.TestCase):
             desktop.return_value.set_taskbar_identity.assert_not_called()
             app.return_value.run.assert_called_once_with()
             singleton.return_value.close.assert_called_once_with()
+            launch.assert_not_called()
 
     def test_start_forwards_explicit_taskbar_mode(self) -> None:
         with (
@@ -1014,6 +1082,7 @@ class FlightEntryPointTests(unittest.TestCase):
             mock.patch("commdeck.flight.FlightRuntime") as app,
         ):
             singleton.return_value.acquired = True
+            app.return_value.restart_requested = False
             self.assertEqual(main(show_taskbar=True), 0)
 
         desktop.return_value.set_taskbar_identity.assert_called_once_with()

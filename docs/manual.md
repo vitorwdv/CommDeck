@@ -64,6 +64,11 @@ Matching ignores capitalization and surrounding spaces. Examples:
 - F5 refreshes taskbar data from Deck and refreshes Applications or File Search
   from their panels.
 - `CLOSE` stops Flight and cleans up its panels, timers, and input hooks.
+- `RESTART` performs the same cleanup and starts a fresh Flight process,
+  reloading code and configuration with the same interpreter and taskbar mode.
+  Session toggles return to configured startup values; enabled workspace
+  startup restoration runs again. Existing standalone utilities may finish
+  independently, as with `CLOSE`.
 
 An unknown command remains selected for immediate replacement. Only one
 primary utility or action runs at a time; passive maps and Print Key have
@@ -126,6 +131,7 @@ defines their action behavior, and the live `CM` panel lists enabled commands.
 | `STARTUP` | Windows Startup | Toggle launch at current-user sign-in |
 | `WSSTARTUP` | Workspace Startup | Toggle saved workspace loading at Flight startup |
 | `CLOSE` | Stop Flight | Stop the complete runtime |
+| `RESTART` | Restart Flight | Clean up and reload the complete runtime |
 
 ## Modules
 
@@ -520,6 +526,17 @@ if it is missing, then restart Flight.
 
 Each toggle keeps Deck open; Command Map shows #on or #off beside its name.
 CLOSE appears under the Service operation and still stops Flight.
+RESTART also appears under Service. Existing private command files are
+preserved; to enable it, add this entry to `state/config/commands.toml`:
+
+```toml
+[[commands]]
+command = "RESTART"
+name = "Restart Flight"
+operation = "service"
+target = "restart_flight"
+enabled = true
+```
 
 ## Configuration and private state
 

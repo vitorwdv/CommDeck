@@ -10,7 +10,8 @@ Schema version 5 is current. Each ``[[commands]]`` entry records text typed in
 Deck, a user-visible name, a bounded one-word operation, a validated dispatch
 target, and whether the command is enabled. Service commands are limited to
 Keep Awake, Keep Active, Windows Startup, Workspace Startup, Taskbar Numbers,
-Microphone, Sound, and Stop Flight. Command Map reports live toggle states;
+Microphone, Sound, Restart Flight, and Stop Flight. Command Map reports live
+toggle states;
 unavailable audio devices show #unavailable. Keep Awake and Keep Active may set
 ``start_enabled = true`` to activate at Flight takeoff; both do so in the
 checked-in defaults. Set this field to false or omit it to start the service
@@ -52,7 +53,8 @@ SUPPORTED_TARGETS = {
     "panel": frozenset({"taskbar_map", "command_map", "print_key"}),
     "service": frozenset(
         {"keep_awake", "keep_active", "windows_startup", "exit_flight",
-         "microphone", "sound", "taskbar_numbers", "workspace_startup"}
+         "microphone", "sound", "taskbar_numbers", "workspace_startup",
+         "restart_flight"}
     ),
     "action": frozenset(),
 }

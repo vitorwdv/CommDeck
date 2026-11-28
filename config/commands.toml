@@ -165,6 +165,13 @@ target = "print_key"
 enabled = true
 
 [[commands]]
+command = "RESTART"
+name = "Restart Flight"
+operation = "service"
+target = "restart_flight"
+enabled = true
+
+[[commands]]
 command = "CLOSE"
 name = "Stop Flight"
 operation = "service"

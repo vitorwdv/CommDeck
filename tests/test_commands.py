@@ -62,6 +62,7 @@ class CommandConfigTests(unittest.TestCase):
         self.assertEqual(config.command_bindings["M"], "microphone")
         self.assertEqual(config.command_bindings["S"], "sound")
         self.assertEqual(config.command_bindings["CLOSE"], "exit_flight")
+        self.assertEqual(config.command_bindings["RESTART"], "restart_flight")
         self.assertEqual(config.command_bindings["AWAKE"], "keep_awake")
         self.assertEqual(config.command_bindings["ACTIVE"], "keep_active")
         self.assertEqual(config.command_bindings["TBN"], "taskbar_numbers")

@@ -52,7 +52,11 @@ history and adds no telemetry. Windows, Python 3.13.11, and Tk are required.
 Run ``uv run --locked pythonw commdeck.pyw`` for the standard console-free,
 taskbar-enabled workflow. Run ``uv run --locked python scripts/run_flight.py``
 when direct Flight console diagnostics are needed. Ctrl+C in a direct run or
-the Deck ``CLOSE`` command stops the runtime.
+the Deck ``CLOSE`` command stops the runtime. ``RESTART`` uses the same cleanup
+and launches a fresh process with the same interpreter and taskbar mode. Code
+and configuration are reloaded; session toggles return to startup defaults,
+and enabled workspace startup restoration runs again. Existing standalone
+utility processes may finish independently, just as with CLOSE.
 """
 
 from __future__ import annotations
@@ -369,6 +373,7 @@ class FlightRuntime:
         self._workspace_starting = False
         self._active_process_poll_id: str | None = None
         self._command_pending = False
+        self.restart_requested = False
         self._taskbar_map_enabled = False
         self._command_map_enabled = False
         self._services = ServiceController(
@@ -907,6 +912,11 @@ class FlightRuntime:
 
     def _run_command(self, command: str) -> None:
         try:
+            if command == "restart_flight":
+                if not self._stopped:
+                    self.restart_requested = True
+                    self.stop()
+                return
             if command == "applications":
                 self._open_applications()
                 return
@@ -974,7 +984,7 @@ class FlightRuntime:
         self._watch_active_process()
 
     def run(self) -> None:
-        """Run one background coordinator until CLOSE or console interruption."""
+        """Run one coordinator until CLOSE, RESTART, or console interruption."""
 
         try:
             self._services.start(self._startup_services)
@@ -1024,10 +1034,21 @@ def main(*, show_taskbar: bool = False) -> int:
         desktop = WindowsFlightDesktop()
         if show_taskbar:
             desktop.set_taskbar_identity()
-        FlightRuntime(
+        runtime = FlightRuntime(
             desktop,
             show_taskbar=show_taskbar,
-        ).run()
+        )
+        runtime.run()
+        if runtime.restart_requested:
+            instance.close()
+            instance = None
+            project_root = Path(__file__).resolve().parents[2]
+            launcher = (
+                project_root / "commdeck.pyw"
+                if show_taskbar
+                else project_root / "scripts" / "run_flight.py"
+            )
+            subprocess.Popen([sys.executable, str(launcher)], cwd=project_root)
         return 0
     except KeyboardInterrupt:
         return 0
