@@ -18,8 +18,12 @@ Flight. Each number lines up with its icon along the inner taskbar
 edge: right for a left-docked bar, top for a bottom bar, and similarly for
 right or top docking. Labels sit two pixels inside that edge. If Windows cannot
 report taskbar bounds, labels fall back to icon centers.
-Existing refreshes restore their passive
-topmost placement after Start or another shell window covers them.
+One transparent native overlay groups all labels and is owned by the primary
+taskbar, so Windows keeps it above
+the taskbar during activation rather than correcting stacking after a timer.
+There is no foreground polling or input hook. Windows secure desktops are
+excluded. If Explorer destroys the labels, the next inventory refresh rebuilds
+them.
 
 Run ``uv run --locked python scripts/run_taskbar_numbers.py`` for a standalone
 diagnostic; Ctrl+C stops it.
@@ -113,7 +117,7 @@ def _taskbar_bounds() -> tuple[ScreenBounds, ScreenBounds] | None:
 
 def _show_number_window(
     window_handle: int, x: int, y: int, width: int, height: int, opacity: float,
-    *, configure: bool = True,
+    *, configure: bool = True, transparent_color: int | None = None,
 ) -> None:
     """Place and reveal a layered Windows label without activating it."""
     user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -131,6 +135,7 @@ def _show_number_window(
     ]
     user32.SetWindowPos.restype = ctypes.c_bool
     handle = user32.GetAncestor(window_handle, 2)
+    _attach_number_window(handle)
     if configure:
         # https://learn.microsoft.com/windows/win32/winmsg/window-features
         # Layered windows with TRANSPARENT pass mouse input through.
@@ -149,23 +154,55 @@ def _show_number_window(
         ]
         user32.SetLayeredWindowAttributes.restype = ctypes.c_bool
         if not user32.SetLayeredWindowAttributes(
-            handle, 0, round(opacity * 255), 2,
+            handle, transparent_color or 0, round(opacity * 255),
+            2 if transparent_color is None else 3,  # ALPHA | optional COLORKEY
         ):
             raise ctypes.WinError(ctypes.get_last_error())
     if not user32.SetWindowPos(
         handle, ctypes.c_void_p(-1), x, y, width, height,
-        0x0010 | 0x0040,  # NOACTIVATE | SHOWWINDOW
+        0x0010 | 0x0040 | 0x0200,  # NOACTIVATE | SHOWWINDOW | NOOWNERZORDER
     ):
         raise ctypes.WinError(ctypes.get_last_error())
 
 
+def _attach_number_window(window_handle: int) -> None:
+    """Keep a native label above its taskbar owner throughout activation."""
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
+    user32.FindWindowW.restype = ctypes.c_void_p
+    user32.GetWindow.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+    user32.GetWindow.restype = ctypes.c_void_p
+    taskbar = user32.FindWindowW("Shell_TrayWnd", None)
+    if not taskbar or user32.GetWindow(window_handle, 4) == taskbar:  # OWNER
+        return
+    # GWLP_HWNDPARENT changes a top-level window's owner, not its parent.
+    # Ownership keeps labels above the taskbar as one native stacking group.
+    set_owner = (user32.SetWindowLongPtrW if ctypes.sizeof(ctypes.c_void_p) == 8
+                 else user32.SetWindowLongW)
+    set_owner.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_ssize_t]
+    set_owner.restype = ctypes.c_ssize_t
+    ctypes.set_last_error(0)
+    previous = set_owner(window_handle, -8, taskbar)
+    if not previous and ctypes.get_last_error():
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
+def _number_window_exists(window_handle: int) -> bool:
+    """Detect native destruction even before Tk updates its widget state."""
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32.IsWindow.argtypes = [ctypes.c_void_p]
+    user32.IsWindow.restype = ctypes.c_bool
+    return bool(user32.IsWindow(window_handle))
+
+
 class TaskbarNumberOverlay:
-    """Own small click-through, nonactivating number windows."""
+    """Group labels in one click-through, nonactivating native overlay."""
 
     def __init__(self, owner: object) -> None:
         apply_theme(self)
         self._owner = owner
         self._windows: list[object] = []
+        self._texts: list[object] = []
         self._labels: tuple[NumberLabel, ...] = ()
 
     def set_theme(self, theme: ThemeDefinition) -> None:
@@ -178,44 +215,66 @@ class TaskbarNumberOverlay:
             self.show(labels)
 
     def _reveal(self, *, configure: bool = False) -> None:
-        """Restore native visibility and stacking without taking focus."""
-        bounds = _taskbar_bounds() if self._windows else None
-        for window, label in zip(self._windows, self._labels):
-            width, height = window.winfo_reqwidth(), window.winfo_reqheight()
-            x, y = calculate_number_position(label, width, height, bounds)
-            _show_number_window(
-                window.winfo_id(), x, y,
-                width, height, self._OPACITY,
-                configure=configure,
-            )
+        """Position sparse labels in one transparent, taskbar-owned window."""
+        if not self._windows:
+            return
+        bounds = _taskbar_bounds()
+        sizes = [(text.winfo_reqwidth(), text.winfo_reqheight())
+                 for text in self._texts]
+        positions = [calculate_number_position(label, width, height, bounds)
+                     for label, (width, height) in zip(self._labels, sizes)]
+        left = min(x for x, y in positions)
+        top = min(y for x, y in positions)
+        right = max(x + width for (x, y), (width, height)
+                    in zip(positions, sizes))
+        bottom = max(y + height for (x, y), (width, height)
+                     in zip(positions, sizes))
+        for text, (x, y) in zip(self._texts, positions):
+            text.place(x=x - left, y=y - top)
+        window = self._windows[0]
+        if configure:
+            window.geometry(f"{right - left}x{bottom - top}+0+0")
+            window.update_idletasks()
+        _show_number_window(
+            window.winfo_id(), left, top, right - left, bottom - top,
+            self._OPACITY, configure=configure,
+            transparent_color=self._transparent_color,
+        )
 
     def show(self, labels: tuple[NumberLabel, ...]) -> None:
-        """Update changed labels and restore shell-obscured windows."""
+        """Update changed labels and recover shell-destroyed native windows."""
         import tkinter as tk
 
-        if labels == self._labels:
+        if labels == self._labels and all(
+            window.winfo_exists() and _number_window_exists(window.winfo_id())
+            for window in self._windows
+        ):
             self._reveal()
             return
         self.close()
+        if not labels:
+            return
         try:
+            # Reserve a color absent from the visible palette for empty space.
+            key = next(color for color in ("#010203", "#030201", "#020301")
+                       if color not in (self._BACKGROUND.lower(),
+                                        self._ACCENT.lower()))
+            self._transparent_color = (int(key[1:3], 16)
+                                       | int(key[3:5], 16) << 8
+                                       | int(key[5:7], 16) << 16)
+            window = tk.Toplevel(self._owner)
+            self._windows.append(window)
+            window.withdraw()
+            window.overrideredirect(True)
+            window.configure(background=key, takefocus=False)
             for label in labels:
-                window = tk.Toplevel(self._owner)
-                self._windows.append(window)
-                window.withdraw()
-                window.overrideredirect(True)
-                window.configure(background=self._BACKGROUND, takefocus=False)
-                window.attributes("-topmost", True)
                 text = tk.Label(
                     window, text=label.command, font=TASKBAR_NUMBER_FONT,
                     background=self._BACKGROUND, foreground=self._ACCENT,
                     padx=1, pady=0, borderwidth=0, takefocus=False,
                 )
-                text.pack()
-                window.update_idletasks()
-                width, height = text.winfo_reqwidth(), text.winfo_reqheight()
-                # Explicit native placement supports negative monitor coordinates.
-                window.geometry(f"{width}x{height}+0+0")
-                window.update_idletasks()
+                self._texts.append(text)
+            window.update_idletasks()
             self._labels = labels
             self._reveal(configure=True)
         except Exception:
@@ -225,8 +284,10 @@ class TaskbarNumberOverlay:
     def close(self) -> None:
         """Remove all number windows immediately."""
         for window in self._windows:
-            window.destroy()
+            if window.winfo_exists():
+                window.destroy()
         self._windows.clear()
+        self._texts.clear()
         self._labels = ()
 
 

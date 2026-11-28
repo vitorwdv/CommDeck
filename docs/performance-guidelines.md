@@ -298,6 +298,20 @@ It excludes CPU used by Explorer, DWM, and other processes. It shows a small,
 measurable background cost rather than proving zero performance impact, and
 does not supersede the historical Flight baselines.
 
+Follow-up on 2026-11-28: taskbar activation could briefly cover independent
+topmost number windows. A 100 ms stacking poll still allowed a visible gap.
+The overlay now uses native taskbar ownership, with all labels grouped in one
+color-keyed window. This removes that poll and avoids the idle cost of giving
+each Tk window a foreign native owner. A local 13-label renderer check measured
+78.125 ms process CPU over five warmed idle seconds with the shared window,
+versus 656.25 ms with thirteen owned windows. These short samples exclude the
+shared taskbar inventory, Explorer, and DWM; they do not establish a complete
+Flight idle comparison. One hundred unchanged-label refreshes of the shared
+window measured median/p95 0.574/1.737 ms. The maintainer confirmed that numbers
+stayed visible during Windows-key and taskbar-icon activation with native
+ownership. Synthetic owner destruction also verified native-window recovery
+without restarting Explorer; overlay creation preserved foreground focus.
+
 ### Other retained decisions
 
 **Applications target lookup -- 2026-09-12.** Reading

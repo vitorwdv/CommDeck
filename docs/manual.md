@@ -248,7 +248,9 @@ window arrangement and restores only a genuinely minimized window.
 TBN toggles small shortcut numbers beside primary-taskbar icons,
 using the same base commands as TBM: 1–9, 0 for the tenth, then 11 onwards.
 Labels remain visible with Deck hidden and let clicks pass through without
-taking focus.
+taking focus. Windows groups the labels with the taskbar to keep them above
+it when opening Start or clicking a taskbar icon, without a delayed stacking
+correction.
 
 ![Taskbar Numbers above synthetic taskbar icons](screenshots/taskbar-numbers.png)
 
