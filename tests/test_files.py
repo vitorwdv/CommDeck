@@ -475,6 +475,11 @@ class WindowsFileActionsTests(unittest.TestCase):
         desktop = object.__new__(WindowsFilesDesktop)
         desktop._desktop = mock.Mock()
         selected_path = r"C:\Project\tests\test_panel.py"
+        calls = mock.Mock()
+        calls.attach_mock(desktop._desktop.focus_window, "focus")
+        desktop._user32 = mock.Mock()
+        desktop._user32.IsIconic.return_value = True
+        calls.attach_mock(desktop._user32.ShowWindow, "restore")
 
         with (
             mock.patch.object(
@@ -487,6 +492,7 @@ class WindowsFileActionsTests(unittest.TestCase):
                 return_value=subprocess.CompletedProcess([], 0, b"", b""),
             ) as run,
         ):
+            calls.attach_mock(run, "automate")
             desktop.show_in_new_tab(selected_path)
 
         arguments = run.call_args.args[0]
@@ -508,7 +514,14 @@ class WindowsFileActionsTests(unittest.TestCase):
             options["env"]["COMMDECK_EXPLORER_HANDLE"],
             "12345",
         )
-        desktop._desktop.focus_window.assert_called_once_with(12345)
+        self.assertEqual(
+            [call[0] for call in calls.mock_calls],
+            ["restore", "focus", "automate", "focus"],
+        )
+        desktop._user32.ShowWindow.assert_called_once_with(12345, 9)
+        desktop._desktop.focus_window.assert_has_calls(
+            [mock.call(12345), mock.call(12345)]
+        )
         self.assertIs(options["stdout"], subprocess.PIPE)
         self.assertIs(options["stderr"], subprocess.PIPE)
         self.assertEqual(options["timeout"], 6)
@@ -538,6 +551,8 @@ class WindowsFileActionsTests(unittest.TestCase):
     def test_falls_back_when_tab_automation_fails(self) -> None:
         desktop = object.__new__(WindowsFilesDesktop)
         desktop._desktop = mock.Mock()
+        desktop._user32 = mock.Mock()
+        desktop._user32.IsIconic.return_value = False
         selected_path = r"C:\Project\tests\test_panel.py"
 
         with (
@@ -560,7 +575,8 @@ class WindowsFileActionsTests(unittest.TestCase):
             desktop.show_in_new_tab(selected_path)
 
         fallback.assert_called_once_with(selected_path)
-        desktop._desktop.focus_window.assert_not_called()
+        desktop._desktop.focus_window.assert_called_once_with(12345)
+        desktop._user32.ShowWindow.assert_not_called()
 
     def test_new_window_fallback_selects_the_file(self) -> None:
         selected_path = r"C:\Project\tests\test_panel.py"

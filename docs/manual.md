@@ -175,7 +175,9 @@ Quote values containing spaces. Size units are B, KB, MB, and GB; dates use
 `YYYY-MM-DD`. Enter applies a changed query and opens the selected result when
 pressed again. Up/Down selects, Ctrl+C copies the full path, Shift+Enter opens
 the containing folder in a new Explorer window, and Ctrl+Enter requests a new
-Explorer tab on Windows 11. Escape clears the query before closing. Click a
+Explorer tab on Windows 11, restoring a minimized Explorer window first.
+If no Explorer window is available or tab automation fails, a new window opens
+instead. Escape clears the query before closing. Click a
 heading or use Alt+P/S/M/C to sort. Up to 500 rows are shown while the header
 reports the complete count. The SQLite index stores metadata, never file
 contents.

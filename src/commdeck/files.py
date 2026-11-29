@@ -16,7 +16,9 @@ just like a plain term. Use ``ext:dir`` to return directories instead of files;
 quoted values may contain spaces. Enter applies a changed query and opens the
 selected result when pressed again. Up and Down select, Ctrl+C copies the path,
 Shift+Enter opens a new Explorer window, and Ctrl+Enter requests a new Explorer
-tab on Windows 11. Escape clears before closing. Headings or Alt+P/S/M/C sort
+tab on Windows 11, restoring an existing Explorer window first if minimized.
+If no Explorer window is available or tab automation fails, it opens a new
+window instead. Escape clears before closing. Headings or Alt+P/S/M/C sort
 the result columns.
 The result table has horizontal and vertical scrollbars; use the bottom bar
 to reach columns beyond a narrow or portrait monitor's visible width.
@@ -1541,6 +1543,10 @@ class WindowsFilesDesktop:
 
         self._desktop = WindowsDeckDesktop()
         self._user32 = ctypes.WinDLL("user32", use_last_error=True)
+        self._user32.IsIconic.argtypes = [ctypes.c_void_p]
+        self._user32.IsIconic.restype = ctypes.c_bool
+        self._user32.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        self._user32.ShowWindow.restype = ctypes.c_bool
         self._user32.FindWindowExW.argtypes = [
             ctypes.c_void_p,
             ctypes.c_void_p,
@@ -1596,6 +1602,11 @@ class WindowsFilesDesktop:
             self._show_selected_in_explorer(path)
             return
 
+        # Minimized Explorer windows do not expose the XAML tab controls.
+        # Restore the window before the automation process looks for AddButton.
+        if self._user32.IsIconic(window_handle):
+            self._user32.ShowWindow(window_handle, 9)  # SW_RESTORE
+        self._desktop.focus_window(window_handle)
         encoded_script = base64.b64encode(
             _OPEN_EXPLORER_TAB_SCRIPT.encode("utf-16-le")
         ).decode("ascii")
